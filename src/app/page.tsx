@@ -62,6 +62,7 @@ export default async function HomePage() {
                 </h2>
                 <Link
                   href="/feed"
+                  prefetch={false}
                   className="text-xs text-ink-light dark:text-saloon-muted hover:text-rust dark:hover:text-gold-light"
                 >
                   See all ›

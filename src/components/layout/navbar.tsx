@@ -219,6 +219,7 @@ export function Navbar() {
               <div className="relative group">
                 <Link
                   href="/territories"
+                  prefetch={false}
                   className="text-xs sm:text-[13.5px] font-medium text-ink-light/85 dark:text-[#A39A92] hover:text-ink dark:hover:text-saloon-text transition-colors flex items-center gap-1 whitespace-nowrap"
                 >
                   <span>{COPY.territories}</span>
@@ -229,6 +230,7 @@ export function Navbar() {
                 <div className="hidden md:block absolute top-full right-0 mt-2 w-72 max-h-80 overflow-y-auto p-1.5 bg-parchment-light dark:bg-[#211813] rounded-2xl shadow-2xl border border-wood/15 dark:border-white/12 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 z-50">
                   <Link
                     href="/territories"
+                    prefetch={false}
                     className="block px-3.5 py-1.5 text-xs font-display uppercase tracking-wider text-rust dark:text-gold border-b border-wood/15 dark:border-saloon-surface-light mb-1"
                   >
                     All Territories →
@@ -237,6 +239,7 @@ export function Navbar() {
                     <Link
                       key={t.slug}
                       href={`/territory/${t.slug}`}
+                      prefetch={false}
                       className="block px-3.5 py-1.5 rounded-xl text-sm text-ink dark:text-saloon-text hover:bg-parchment-dark/50 dark:hover:bg-white/8 transition-colors"
                     >
                       <span className="mr-2">{t.icon}</span>
@@ -248,6 +251,7 @@ export function Navbar() {
 
               <Link
                 href="/hall-of-fame"
+                prefetch={false}
                 className="text-xs sm:text-[13.5px] font-medium text-ink-light/85 dark:text-[#A39A92] hover:text-ink dark:hover:text-saloon-text transition-colors whitespace-nowrap"
               >
                 {COPY.hallOfFame}

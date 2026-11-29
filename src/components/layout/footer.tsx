@@ -87,15 +87,15 @@ export function Footer() {
           aria-label="Footer Navigation"
           className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-rust dark:text-gold"
         >
-          <Link href="/territories" className="hover:underline">
+          <Link href="/territories" prefetch={false} className="hover:underline">
             Territories
           </Link>
           <span className="text-ink-light/50" aria-hidden="true">·</span>
-          <Link href="/hall-of-fame" className="hover:underline">
+          <Link href="/hall-of-fame" prefetch={false} className="hover:underline">
             Hall of Fame
           </Link>
           <span className="text-ink-light/50" aria-hidden="true">·</span>
-          <Link href="/feed" className="hover:underline">
+          <Link href="/feed" prefetch={false} className="hover:underline">
             Feed
           </Link>
           <span className="text-ink-light/50" aria-hidden="true">·</span>

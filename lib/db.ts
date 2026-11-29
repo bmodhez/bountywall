@@ -2,10 +2,23 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "@/db/schema";
 
-const connectionString = process.env.DATABASE_URL;
+const rawConnectionString = process.env.DATABASE_URL?.trim();
+
+// Vercel Serverless Functions open many short-lived instances concurrently:
+// upgrade Supabase Session Pooler (:5432) to Transaction Pooler (:6543) to
+// avoid MaxClientsInSessionMode errors (safe with prepare: false below).
+const connectionString =
+  rawConnectionString &&
+  process.env.VERCEL &&
+  rawConnectionString.includes(".pooler.supabase.com:5432/")
+    ? rawConnectionString.replace(
+        ".pooler.supabase.com:5432/",
+        ".pooler.supabase.com:6543/",
+      )
+    : rawConnectionString;
 
 export const isDatabaseConfigured = Boolean(
-  connectionString && connectionString.trim().length > 0,
+  connectionString && connectionString.length > 0,
 );
 
 export const isTestMode = (): boolean =>
@@ -20,10 +33,10 @@ const isSupabaseHost = Boolean(
 
 const queryClient = isDatabaseConfigured
   ? postgres(connectionString!, {
-      max: process.env.VERCEL ? 3 : 10,
-      idle_timeout: 20,
+      max: process.env.VERCEL ? 1 : 10,
+      idle_timeout: process.env.VERCEL ? 10 : 20,
       connect_timeout: 15,
-      prepare: false, // Required for Supabase PgBouncer / Session Pooler stability & lower latency
+      prepare: false, // Required for Supabase PgBouncer / Transaction Pooler stability & lower latency
       ssl: isSupabaseHost ? "require" : undefined,
     })
   : null;

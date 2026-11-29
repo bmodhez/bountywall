@@ -27,6 +27,7 @@ export function TerritorySelector({ activeTerritorySlug }: TerritorySelectorProp
             <Link
               key={t.slug}
               href={`/territory/${t.slug}`}
+              prefetch={false}
               className={`flex-shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[13px] font-medium transition-colors whitespace-nowrap ${
                 activeTerritorySlug === t.slug
                   ? "bg-rust dark:bg-[#DE6C4B] text-white shadow-xs"
@@ -46,6 +47,7 @@ export function TerritorySelector({ activeTerritorySlug }: TerritorySelectorProp
 
       <Link
         href="/territories"
+        prefetch={false}
         className="flex-shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[13px] font-medium text-rust dark:text-[#E06C4B] hover:bg-rust/10 dark:hover:bg-white/[0.05] transition-colors whitespace-nowrap"
       >
         <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
