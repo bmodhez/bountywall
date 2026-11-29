@@ -1,4 +1,8 @@
-import DOMPurify from "isomorphic-dompurify";
+const CONTROL_CHARS_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
+const SCRIPT_STYLE_BLOCK_RE =
+  /<(script|style)\b[^>]*>[\s\S]*?(?:<\/\1\s*>|$)/gi;
+const HTML_TAG_OR_COMMENT_RE = /<!--[\s\S]*?-->|<\/?[a-zA-Z!][^>]*>/g;
+const UNCLOSED_TAG_RE = /<\/?[a-zA-Z!][^>]*$/g;
 
 /**
  * Resolve the canonical public app origin (supports custom domain via NEXT_PUBLIC_APP_URL or Vercel production host).
@@ -14,13 +18,19 @@ export function getAppUrl(): string {
 }
 
 /**
- * Sanitize user-supplied text to prevent XSS.
+ * Strip HTML tags, script/style blocks, and control characters from plain text inputs.
  */
 export function sanitizeText(input: string): string {
-  return DOMPurify.sanitize(input, {
-    ALLOWED_TAGS: [], // Strip all HTML tags
-    ALLOWED_ATTR: [],
-  }).trim();
+  let clean = input.replace(CONTROL_CHARS_RE, "");
+  let prev = "";
+  while (clean !== prev) {
+    prev = clean;
+    clean = clean
+      .replace(SCRIPT_STYLE_BLOCK_RE, "")
+      .replace(HTML_TAG_OR_COMMENT_RE, "")
+      .replace(UNCLOSED_TAG_RE, "");
+  }
+  return clean.trim();
 }
 
 /**
