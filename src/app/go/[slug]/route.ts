@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db, isDatabaseConfigured, isTestMode } from "@/lib/db";
 import { clicks, posters } from "@/db/schema";
-import { eq, and, sql } from "drizzle-orm";
+import { eq, and, gt, sql } from "drizzle-orm";
 import { getPosterBySlug, invalidateWallCache } from "@/lib/queries";
 import { hashIP } from "@/lib/utils";
 import { clickRateLimit, checkRateLimit } from "@/lib/rate-limit";
@@ -59,7 +59,7 @@ export async function GET(
             and(
               eq(clicks.posterId, poster.id),
               eq(clicks.ipHash, ipHash),
-              sql`${clicks.createdAt} > ${oneHourAgo}`,
+              gt(clicks.createdAt, oneHourAgo),
             ),
           )
           .limit(1);

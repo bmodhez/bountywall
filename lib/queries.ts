@@ -1,6 +1,19 @@
 import { db, isDatabaseConfigured, isTestMode } from "@/lib/db";
 import { posters, territories, events, clicks } from "@/db/schema";
-import { eq, desc, and, sql, count, sum, gte, or, ilike, inArray } from "drizzle-orm";
+import {
+  eq,
+  desc,
+  and,
+  sql,
+  count,
+  sum,
+  gt,
+  gte,
+  lt,
+  or,
+  ilike,
+  inArray,
+} from "drizzle-orm";
 import type {
   Poster,
   Territory,
@@ -195,6 +208,20 @@ export async function getTopPosterInTerritory(
   return results[0] ?? null;
 }
 
+/** Typed predicate for live posters ranked strictly ahead of the given poster */
+function aheadOfPosterFilter(poster: Poster) {
+  if (!poster.liveAt) {
+    return gt(posters.currentBountyCents, poster.currentBountyCents);
+  }
+  return or(
+    gt(posters.currentBountyCents, poster.currentBountyCents),
+    and(
+      eq(posters.currentBountyCents, poster.currentBountyCents),
+      lt(posters.liveAt, poster.liveAt),
+    ),
+  );
+}
+
 /** Get poster rank in its territory */
 export async function getPosterRank(poster: Poster): Promise<number> {
   if (isTestMode()) {
@@ -223,7 +250,7 @@ export async function getPosterRank(poster: Poster): Promise<number> {
       and(
         eq(posters.territoryId, poster.territoryId),
         eq(posters.status, "live"),
-        sql`(${posters.currentBountyCents} > ${poster.currentBountyCents} OR (${posters.currentBountyCents} = ${poster.currentBountyCents} AND ${posters.liveAt} < ${poster.liveAt}))`,
+        aheadOfPosterFilter(poster),
       ),
     );
 
@@ -302,7 +329,7 @@ export async function getPosterDetailData(
       .where(
         and(
           eq(posters.status, "live"),
-          sql`(${posters.currentBountyCents} > ${poster.currentBountyCents} OR (${posters.currentBountyCents} = ${poster.currentBountyCents} AND ${posters.liveAt} < ${poster.liveAt}))`,
+          aheadOfPosterFilter(poster),
         ),
       ),
   ]);
