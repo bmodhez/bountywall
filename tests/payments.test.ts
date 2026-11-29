@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import crypto from "node:crypto";
+import { isFailedGatewayStatus } from "@/lib/payments";
 import { DodoPaymentsProvider } from "@/lib/payments/dodo";
 import { YoupiPGProvider } from "@/lib/payments/youpi-pg";
 import { getWebhookProvider } from "@/lib/payments/provider";
@@ -424,5 +425,30 @@ describe("DodoPaymentsProvider (USD Cards & Standard Webhooks)", () => {
       "webhook-signature": "v1,abc",
     });
     expect(selected.name).toBe("dodo");
+  });
+
+  it("classifies all simulator and gateway failure/drop statuses accurately", () => {
+    for (const status of [
+      "failed",
+      "FAILED",
+      "payment.failed",
+      "cancelled",
+      "canceled",
+      "payment.cancelled",
+      "payment.canceled",
+      "expired",
+      "payment.expired",
+      "user_dropped",
+      "USER_DROPPED",
+      "dropped",
+      "abandoned",
+      "declined",
+    ]) {
+      expect(isFailedGatewayStatus(status)).toBe(true);
+    }
+
+    for (const nonFail of ["succeeded", "payment.succeeded", "processing", "pending", "paid", ""]) {
+      expect(isFailedGatewayStatus(nonFail)).toBe(false);
+    }
   });
 });

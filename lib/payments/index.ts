@@ -1,3 +1,4 @@
+export { isFailedGatewayStatus } from "./types";
 export type {
   PaymentProvider,
   CreateCheckoutParams,

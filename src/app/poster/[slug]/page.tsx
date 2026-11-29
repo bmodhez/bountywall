@@ -6,6 +6,7 @@ import { formatBounty, MIN_TAKEOVER_INCREMENT_CENTS } from "@/lib/ranking";
 import { formatNumber, getAppUrl, timeAgo } from "@/lib/utils";
 import { PosterFeatureCard } from "@/components/wall/poster-feature-card";
 import { PendingPaymentRefresher } from "@/components/wall/pending-payment-refresher";
+import { isFailedGatewayStatus } from "@/lib/payments";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
@@ -13,22 +14,6 @@ export const dynamic = "force-dynamic";
 interface Props {
   params: Promise<{ slug: string }>;
   searchParams: Promise<{ payment?: string; status?: string }>;
-}
-
-const FAILED_PAYMENT_STATUSES = new Set([
-  "failed",
-  "cancelled",
-  "canceled",
-  "expired",
-  "requires_payment_method",
-]);
-
-function isCheckoutFailed(payment?: string, gatewayStatus?: string): boolean {
-  const p = (payment ?? "").toLowerCase();
-  const s = (gatewayStatus ?? "").toLowerCase();
-  return (
-    FAILED_PAYMENT_STATUSES.has(p) || FAILED_PAYMENT_STATUSES.has(s)
-  );
 }
 
 const AVATAR_GRADIENTS = [
@@ -88,7 +73,8 @@ export default async function PosterPage({ params, searchParams }: Props) {
   const poster = await getPosterBySlug(slug);
   if (!poster) notFound();
 
-  const checkoutFailed = isCheckoutFailed(payment, gatewayStatus);
+  const checkoutFailed =
+    isFailedGatewayStatus(payment) || isFailedGatewayStatus(gatewayStatus);
   const hasCheckoutReturn = Boolean(payment || gatewayStatus);
 
   // Never display unpaid, pending, or failed/rejected drafts as ranked listings.
@@ -134,7 +120,9 @@ export default async function PosterPage({ params, searchParams }: Props) {
       );
     }
 
-    const isProcessing = (gatewayStatus ?? "").toLowerCase() === "processing";
+    const isProcessing = ["processing", "pending"].includes(
+      (gatewayStatus ?? "").toLowerCase(),
+    );
 
     return (
       <div className="max-w-xl mx-auto px-4 sm:px-6 py-12">

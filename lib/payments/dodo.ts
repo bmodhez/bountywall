@@ -1,11 +1,12 @@
 import crypto from "node:crypto";
-import type {
-  CheckoutResult,
-  CreateCheckoutParams,
-  PaymentProvider,
-  PaymentStatus,
-  RefundResult,
-  WebhookVerification,
+import {
+  isFailedGatewayStatus,
+  type CheckoutResult,
+  type CreateCheckoutParams,
+  type PaymentProvider,
+  type PaymentStatus,
+  type RefundResult,
+  type WebhookVerification,
 } from "./types";
 
 type DodoEnvironment = "test_mode" | "live_mode";
@@ -308,16 +309,11 @@ export class DodoPaymentsProvider implements PaymentProvider {
   private normalizeStatus(
     rawStatus: string,
   ): "pending" | "paid" | "failed" | "refunded" | "review" {
+    if (isFailedGatewayStatus(rawStatus)) return "failed";
     switch (rawStatus.toLowerCase()) {
       case "succeeded":
       case "payment.succeeded":
         return "paid";
-      case "failed":
-      case "cancelled":
-      case "expired":
-      case "payment.failed":
-      case "payment.cancelled":
-        return "failed";
       case "refunded":
       case "refund.succeeded":
         return "refunded";

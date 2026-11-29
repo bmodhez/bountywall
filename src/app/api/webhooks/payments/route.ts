@@ -7,6 +7,7 @@ import {
   getProviderByName,
   getRefundSettlementAmount,
   getWebhookProvider,
+  isFailedGatewayStatus,
 } from "@/lib/payments";
 import {
   MIN_BOUNTY_CENTS,
@@ -25,14 +26,6 @@ const PAID_WEBHOOK_EVENTS = new Set([
   "RECONCILED",
   "SUCCESS",
   "PAYMENT.SUCCEEDED",
-]);
-
-const FAILED_WEBHOOK_EVENTS = new Set([
-  "FAILED",
-  "EXPIRED",
-  "CANCELLED",
-  "PAYMENT.FAILED",
-  "PAYMENT.CANCELLED",
 ]);
 
 function isPaidAmountMatching(
@@ -235,7 +228,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ received: true, status: "paid" });
       }
 
-      if (FAILED_WEBHOOK_EVENTS.has(normalizedEvent)) {
+      if (isFailedGatewayStatus(normalizedEvent)) {
         payment.status = "failed";
         if (poster.status === "pending") poster.status = "rejected";
         writeTestStore(store);
@@ -499,7 +492,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ received: true, status: "paid" });
     }
 
-    if (FAILED_WEBHOOK_EVENTS.has(normalizedEvent)) {
+    if (isFailedGatewayStatus(normalizedEvent)) {
       await db
         .update(bountyPayments)
         .set({ status: "failed", metadata: payload })

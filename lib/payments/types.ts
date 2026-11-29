@@ -97,3 +97,27 @@ export interface PaymentProvider {
     reason?: string,
   ): Promise<RefundResult>;
 }
+
+const FAILED_GATEWAY_STATUSES = new Set([
+  "failed",
+  "expired",
+  "cancelled",
+  "canceled",
+  "declined",
+  "user_dropped",
+  "dropped",
+  "abandoned",
+  "requires_payment_method",
+  "payment.failed",
+  "payment.cancelled",
+  "payment.canceled",
+  "payment.expired",
+  "payment.declined",
+  "payment.user_dropped",
+]);
+
+/** True when a gateway event type or checkout status represents a failed, expired, or dropped payment. */
+export function isFailedGatewayStatus(status?: string | null): boolean {
+  if (!status) return false;
+  return FAILED_GATEWAY_STATUSES.has(status.trim().toLowerCase());
+}
