@@ -123,7 +123,7 @@ function PosterMetaLine({
         </>
       )}
       <span aria-hidden="true">·</span>
-      <span>{formatNumber(poster.clickCount)} clicks</span>
+      <span>{formatNumber(poster.clickCount)} {poster.clickCount === 1 ? "click" : "clicks"}</span>
       <span aria-hidden="true">·</span>
       <Link
         href={`/poster/${poster.slug}`}
@@ -179,7 +179,7 @@ export function PosterCard({
               isFirst
                 ? "text-rust dark:text-[#E06C4B]"
                 : rank === 2
-                  ? "text-rust/85 dark:text-[#C47C63]"
+                  ? "text-gold-dark dark:text-[#C47C63]"
                   : "text-ink-light dark:text-saloon-muted"
             }`}
           >

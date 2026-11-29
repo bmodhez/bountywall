@@ -228,7 +228,7 @@ export function PosterFeatureCard({
               </>
             )}
             <span aria-hidden="true">·</span>
-            <span>{formatNumber(poster.clickCount)} clicks</span>
+            <span>{formatNumber(poster.clickCount)} {poster.clickCount === 1 ? "click" : "clicks"}</span>
           </div>
         </div>
       </div>

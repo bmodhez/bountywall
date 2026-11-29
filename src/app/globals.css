@@ -88,8 +88,13 @@ body {
 
 .wanted-top-card {
   position: relative;
-  background: linear-gradient(135deg, rgba(181, 65, 34, 0.12) 0%, rgba(250, 245, 234, 0.96) 100%);
-  border: 1px solid rgba(181, 65, 34, 0.28);
+  background: linear-gradient(
+    135deg,
+    rgba(201, 150, 43, 0.17) 0%,
+    rgba(181, 65, 34, 0.06) 55%,
+    rgba(251, 246, 236, 0.96) 100%
+  );
+  border: 1px solid rgba(181, 65, 34, 0.30);
   box-shadow: 0 4px 18px -6px rgba(181, 65, 34, 0.14);
 }
 
@@ -103,8 +108,8 @@ body {
 
 .wanted-second-card {
   position: relative;
-  background: linear-gradient(135deg, rgba(181, 65, 34, 0.06) 0%, rgba(250, 245, 234, 0.95) 100%);
-  border: 1px solid rgba(181, 65, 34, 0.18);
+  background: linear-gradient(135deg, rgba(201, 150, 43, 0.08) 0%, rgba(250, 244, 232, 0.94) 100%);
+  border: 1px solid rgba(154, 111, 24, 0.22);
   box-shadow: 0 2px 12px -5px rgba(35, 22, 12, 0.08);
 }
 
@@ -116,9 +121,9 @@ body {
 
 .wanted-third-card {
   position: relative;
-  background: rgba(252, 248, 240, 0.92);
-  border: 1px solid rgba(58, 38, 22, 0.13);
-  box-shadow: 0 2px 10px -5px rgba(35, 22, 12, 0.07);
+  background: rgba(248, 241, 227, 0.90);
+  border: 1px solid rgba(58, 38, 22, 0.14);
+  box-shadow: 0 2px 10px -5px rgba(35, 22, 12, 0.06);
 }
 
 .dark .wanted-third-card {
