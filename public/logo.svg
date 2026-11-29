@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <!-- Cowboy Hat Crown -->
+  <path
+    d="M150 288 L182 146 C188 116 220 110 242 130 C250 137 262 137 270 130 C292 110 324 116 330 146 L362 288 Q256 322 150 288 Z"
+    fill="#E2B34B"
+  />
+  <!-- Terracotta Hat Band -->
+  <path
+    d="M156 260 Q256 292 356 260 L362 288 Q256 320 150 288 Z"
+    fill="#B54122"
+  />
+  <!-- Wide Swooping Hat Brim -->
+  <path
+    d="M46 266 C34 294 64 342 122 368 C186 396 326 396 390 368 C448 342 478 294 466 266 C456 244 430 246 404 268 C374 292 332 318 256 318 C180 318 138 292 108 268 C82 246 56 244 46 266 Z"
+    fill="#E2B34B"
+  />
+  <!-- Target Ring + 4-Point Sheriff Star -->
+  <circle cx="256" cy="206" r="28" stroke="#1E1510" stroke-width="10" />
+  <path
+    d="M256 156 L266 196 L306 206 L266 216 L256 256 L246 216 L206 206 L246 196 Z"
+    fill="#1E1510"
+  />
+</svg>

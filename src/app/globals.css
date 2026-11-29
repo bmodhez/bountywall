@@ -1,0 +1,201 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ─── Bounty Wall Modern Wild West Theme ──────────────── */
+
+@theme {
+  /* Wild West Palette */
+  --color-parchment: #F3EAD6;
+  --color-parchment-light: #FAF5EA;
+  --color-parchment-dark: #E4D5B4;
+  --color-ink: #23160C;
+  --color-ink-light: #5C4632;
+  --color-rust: #B54122;
+  --color-rust-light: #CC5232;
+  --color-rust-dark: #8F2F16;
+  --color-gold: #C9962B;
+  --color-gold-light: #E2B34B;
+  --color-gold-dark: #9A6F18;
+  --color-wood: #3A2616;
+  --color-wood-light: #5A3E26;
+
+  /* Dark Mode (Modern Night Saloon) */
+  --color-saloon-bg: #130D09;
+  --color-saloon-surface: #1E1510;
+  --color-saloon-surface-light: #2B1F18;
+  --color-saloon-text: #F4ECE1;
+  --color-saloon-muted: #9E8D7B;
+
+  /* Fonts */
+  --font-display: var(--font-display), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: var(--font-body), -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* ─── Base Styles ───────────────────────────────────── */
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--color-parchment);
+  color: var(--color-ink);
+}
+
+.dark body {
+  background-color: var(--color-saloon-bg);
+  color: var(--color-saloon-text);
+}
+
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* ─── Seamless Ambient Hero Glow ────────────────────── */
+
+.parchment-bg {
+  background: radial-gradient(
+    ellipse 70% 100% at 50% 0%,
+    rgba(181, 65, 34, 0.07) 0%,
+    transparent 75%
+  );
+}
+
+.dark .parchment-bg {
+  background: radial-gradient(
+    ellipse 70% 100% at 50% 0%,
+    rgba(201, 150, 43, 0.055) 0%,
+    transparent 75%
+  );
+}
+
+/* ─── Modern Elevated Surface Card ──────────────────── */
+
+.poster-card {
+  position: relative;
+  background-color: rgba(250, 245, 234, 0.85);
+  border: 1px solid rgba(58, 38, 22, 0.12);
+  box-shadow: 0 1px 3px rgba(35, 22, 12, 0.04), 0 8px 24px -12px rgba(35, 22, 12, 0.08);
+  backdrop-filter: blur(8px);
+}
+
+.dark .poster-card {
+  background-color: rgba(30, 21, 16, 0.78);
+  border-color: rgba(244, 236, 225, 0.08);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2), 0 10px 28px -14px rgba(0, 0, 0, 0.45);
+}
+
+/* ─── #1 Most Wanted Card ───────────────────────────── */
+
+.wanted-top-card {
+  position: relative;
+  background: linear-gradient(135deg, rgba(181, 65, 34, 0.12) 0%, rgba(250, 245, 234, 0.96) 100%);
+  border: 1px solid rgba(181, 65, 34, 0.28);
+  box-shadow: 0 4px 18px -6px rgba(181, 65, 34, 0.14);
+}
+
+.dark .wanted-top-card {
+  background: linear-gradient(135deg, rgba(196, 86, 52, 0.16) 0%, rgba(32, 21, 16, 0.94) 100%);
+  border-color: rgba(224, 108, 75, 0.30);
+  box-shadow: 0 4px 20px -8px rgba(0, 0, 0, 0.5);
+}
+
+/* ─── #2 & #3 Podium Cards ──────────────────────────── */
+
+.wanted-second-card {
+  position: relative;
+  background: linear-gradient(135deg, rgba(181, 65, 34, 0.06) 0%, rgba(250, 245, 234, 0.95) 100%);
+  border: 1px solid rgba(181, 65, 34, 0.18);
+  box-shadow: 0 2px 12px -5px rgba(35, 22, 12, 0.08);
+}
+
+.dark .wanted-second-card {
+  background: linear-gradient(135deg, rgba(196, 86, 52, 0.09) 0%, rgba(27, 19, 15, 0.92) 100%);
+  border-color: rgba(224, 108, 75, 0.18);
+  box-shadow: 0 2px 14px -6px rgba(0, 0, 0, 0.42);
+}
+
+.wanted-third-card {
+  position: relative;
+  background: rgba(252, 248, 240, 0.92);
+  border: 1px solid rgba(58, 38, 22, 0.13);
+  box-shadow: 0 2px 10px -5px rgba(35, 22, 12, 0.07);
+}
+
+.dark .wanted-third-card {
+  background: rgba(26, 18, 14, 0.90);
+  border-color: rgba(244, 236, 225, 0.09);
+  box-shadow: 0 2px 12px -6px rgba(0, 0, 0, 0.38);
+}
+
+/* ─── Logo-Matched Detail Feature Card ──────────────── */
+
+.poster-accent-card {
+  position: relative;
+  background: linear-gradient(
+    135deg,
+    rgba(var(--poster-accent, 181, 65, 34), 0.12) 0%,
+    rgba(250, 245, 234, 0.92) 100%
+  );
+  border: 1px solid rgba(var(--poster-accent, 181, 65, 34), 0.36);
+  box-shadow: 0 4px 20px -8px rgba(var(--poster-accent, 181, 65, 34), 0.18);
+}
+
+.dark .poster-accent-card {
+  background: linear-gradient(
+    135deg,
+    rgba(var(--poster-accent, 217, 104, 70), 0.17) 0%,
+    rgba(var(--poster-accent, 217, 104, 70), 0.07) 100%
+  );
+  border-color: rgba(var(--poster-accent, 217, 104, 70), 0.48);
+  box-shadow: 0 6px 26px -10px rgba(0, 0, 0, 0.55);
+}
+
+/* ─── Wanted Stamp Typography ───────────────────────── */
+
+.wanted-stamp {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--color-rust);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.dark .wanted-stamp {
+  color: var(--color-rust-light);
+}
+
+.most-wanted-badge {
+  background: linear-gradient(135deg, var(--color-gold) 0%, var(--color-gold-light) 100%);
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ─── Micro-animations ──────────────────────────────── */
+
+@keyframes stamp {
+  0% { transform: scale(2.2) rotate(-10deg); opacity: 0; }
+  60% { transform: scale(0.96) rotate(-2deg); opacity: 1; }
+  100% { transform: scale(1) rotate(-2deg); opacity: 1; }
+}
+
+.stamp-animate {
+  animation: stamp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stamp-animate { animation: none; transform: none; opacity: 1; }
+}
+
+/* ─── Scrollbar ─────────────────────────────────────── */
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

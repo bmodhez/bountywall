@@ -1,0 +1,24 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["hnd1"],
+  "functions": {
+    "src/app/api/claims/route.ts": {
+      "maxDuration": 30
+    },
+    "src/app/api/topup/route.ts": {
+      "maxDuration": 30
+    },
+    "src/app/api/webhooks/**": {
+      "maxDuration": 30
+    },
+    "src/app/api/cron/digest/route.ts": {
+      "maxDuration": 30
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/cron/digest",
+      "schedule": "0 9 * * 1"
+    }
+  ]
+}
