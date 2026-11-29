@@ -14,7 +14,7 @@ export async function GET(
   const { slug } = await params;
   const poster = await getPosterBySlug(slug);
 
-  if (!poster) {
+  if (!poster || poster.status !== "live") {
     return new ImageResponse(
       (
         <div

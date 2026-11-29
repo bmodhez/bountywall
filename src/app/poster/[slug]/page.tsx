@@ -5,13 +5,30 @@ import { getPosterBySlug, getPosterDetailData } from "@/lib/queries";
 import { formatBounty, MIN_TAKEOVER_INCREMENT_CENTS } from "@/lib/ranking";
 import { formatNumber, getAppUrl, timeAgo } from "@/lib/utils";
 import { PosterFeatureCard } from "@/components/wall/poster-feature-card";
+import { PendingPaymentRefresher } from "@/components/wall/pending-payment-refresher";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
 
 interface Props {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ payment?: string }>;
+  searchParams: Promise<{ payment?: string; status?: string }>;
+}
+
+const FAILED_PAYMENT_STATUSES = new Set([
+  "failed",
+  "cancelled",
+  "canceled",
+  "expired",
+  "requires_payment_method",
+]);
+
+function isCheckoutFailed(payment?: string, gatewayStatus?: string): boolean {
+  const p = (payment ?? "").toLowerCase();
+  const s = (gatewayStatus ?? "").toLowerCase();
+  return (
+    FAILED_PAYMENT_STATUSES.has(p) || FAILED_PAYMENT_STATUSES.has(s)
+  );
 }
 
 const AVATAR_GRADIENTS = [
@@ -39,6 +56,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const poster = await getPosterBySlug(slug);
   if (!poster) return {};
+  if (poster.status !== "live") {
+    return {
+      title: "Checkout Status",
+      robots: { index: false, follow: false },
+    };
+  }
   return {
     title: `${poster.name} — Bounty Wall`,
     description: poster.tagline,
@@ -61,9 +84,80 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function PosterPage({ params, searchParams }: Props) {
   const { slug } = await params;
-  const { payment } = await searchParams;
+  const { payment, status: gatewayStatus } = await searchParams;
   const poster = await getPosterBySlug(slug);
   if (!poster) notFound();
+
+  const checkoutFailed = isCheckoutFailed(payment, gatewayStatus);
+  const hasCheckoutReturn = Boolean(payment || gatewayStatus);
+
+  // Never display unpaid, pending, or failed/rejected drafts as ranked listings.
+  if (poster.status === "pending" || poster.status === "rejected") {
+    if (!hasCheckoutReturn) notFound();
+
+    const retryHref = `/post?territory=${encodeURIComponent(poster.territory.slug)}&url=${encodeURIComponent(poster.url)}&bounty=${poster.currentBountyCents}`;
+
+    if (checkoutFailed || poster.status === "rejected") {
+      return (
+        <div className="max-w-xl mx-auto px-4 sm:px-6 py-12">
+          <div
+            role="alert"
+            className="poster-card rounded-2xl p-6 sm:p-8 text-center border border-rust/40"
+          >
+            <p className="font-display text-xl sm:text-2xl text-rust dark:text-rust-light mb-2">
+              Payment Not Completed
+            </p>
+            <p className="text-sm text-ink dark:text-saloon-text mb-2">
+              Your transaction for <strong>{poster.name}</strong> failed or was
+              cancelled, so nothing was posted to the wall and no charge went
+              through.
+            </p>
+            <p className="text-xs text-ink-light dark:text-saloon-muted mb-6">
+              Want to try again with a different card or payment method?
+            </p>
+            <div className="flex flex-wrap justify-center gap-3">
+              <Link
+                href={retryHref}
+                className="px-5 py-2.5 bg-rust hover:bg-rust-light text-white font-semibold text-sm rounded-xl shadow-xs transition-colors"
+              >
+                Try Claim Again
+              </Link>
+              <Link
+                href="/"
+                className="px-5 py-2.5 bg-wood/10 dark:bg-white/[0.08] hover:bg-wood/15 dark:hover:bg-white/[0.14] text-ink dark:text-saloon-text font-medium text-sm rounded-xl transition-colors"
+              >
+                Back to the Wall
+              </Link>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div className="max-w-xl mx-auto px-4 sm:px-6 py-12">
+        <PendingPaymentRefresher />
+        <div
+          role="status"
+          className="poster-card rounded-2xl p-6 sm:p-8 text-center"
+        >
+          <p className="font-display text-xl sm:text-2xl text-ink dark:text-saloon-text mb-2">
+            Confirming Payment…
+          </p>
+          <p className="text-sm text-ink-light dark:text-saloon-muted mb-5">
+            Waiting for confirmation from the payment gateway for{" "}
+            <strong>{poster.name}</strong>. This page updates automatically.
+          </p>
+          <Link
+            href={`/poster/${poster.slug}`}
+            className="text-xs font-medium text-rust dark:text-rust-light hover:underline"
+          >
+            Refresh now
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   const metrics = await getPosterDetailData(poster);
   const rank = metrics.territoryRank;
@@ -79,8 +173,24 @@ export default async function PosterPage({ params, searchParams }: Props) {
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-      {/* Celebratory Stamp Banner after purchase */}
-      {payment === "success" && (
+      {/* Failed upgrade/top-up notice on an already-live poster */}
+      {checkoutFailed && (
+        <div
+          role="alert"
+          className="poster-card rounded-2xl p-5 text-center border border-rust/40"
+        >
+          <p className="font-display text-lg text-rust dark:text-rust-light mb-1">
+            Upgrade Payment Not Completed
+          </p>
+          <p className="text-sm text-ink-light dark:text-saloon-muted">
+            Your latest payment did not go through, so your existing listing and{" "}
+            {formatBounty(poster.currentBountyCents)} bounty remain unchanged.
+          </p>
+        </div>
+      )}
+
+      {/* Celebratory Stamp Banner after confirmed live purchase */}
+      {!checkoutFailed && payment === "success" && poster.status === "live" && (
         <div
           role="status"
           className="wanted-top-card rounded-2xl p-5 text-center"

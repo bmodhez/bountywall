@@ -17,7 +17,7 @@ export async function GET(
   const { slug } = await params;
   const cleanSlug = slug.replace(/\.svg$/i, "");
   const poster = await getPosterBySlug(cleanSlug);
-  if (!poster) {
+  if (!poster || poster.status !== "live") {
     return new NextResponse("Not found", { status: 404 });
   }
 

@@ -8,7 +8,9 @@ export async function GET(
 ) {
   const { slug } = await params;
   const poster = await getPosterBySlug(slug);
-  if (!poster) return new NextResponse("Not found", { status: 404 });
+  if (!poster || poster.status !== "live") {
+    return new NextResponse("Not found", { status: 404 });
+  }
 
   const rank = await getPosterRank(poster);
 
