@@ -33,10 +33,12 @@ const isSupabaseHost = Boolean(
 
 const queryClient = isDatabaseConfigured
   ? postgres(connectionString!, {
-      max: process.env.VERCEL ? 1 : 10,
+      max: process.env.VERCEL ? 3 : 10,
       idle_timeout: process.env.VERCEL ? 10 : 20,
       connect_timeout: 15,
       prepare: false, // Required for Supabase PgBouncer / Transaction Pooler stability & lower latency
+      fetch_types: false, // Prevents pg_type introspection deadlocks against Supavisor :6543
+      max_pipeline: 1, // Disables pipelining which stalls Supavisor :6543 under concurrent Promise.all calls
       ssl: isSupabaseHost ? "require" : undefined,
     })
   : null;
