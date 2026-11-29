@@ -134,26 +134,32 @@ export default async function PosterPage({ params, searchParams }: Props) {
       );
     }
 
+    const isProcessing = (gatewayStatus ?? "").toLowerCase() === "processing";
+
     return (
       <div className="max-w-xl mx-auto px-4 sm:px-6 py-12">
-        <PendingPaymentRefresher />
         <div
           role="status"
           className="poster-card rounded-2xl p-6 sm:p-8 text-center"
         >
           <p className="font-display text-xl sm:text-2xl text-ink dark:text-saloon-text mb-2">
-            Confirming Payment…
+            {isProcessing ? "Payment Processing…" : "Confirming Payment…"}
           </p>
           <p className="text-sm text-ink-light dark:text-saloon-muted mb-5">
-            Waiting for confirmation from the payment gateway for{" "}
-            <strong>{poster.name}</strong>. This page updates automatically.
+            {isProcessing ? (
+              <>
+                Your payment for <strong>{poster.name}</strong> is still being
+                processed by the gateway. Once confirmed, your poster will
+                automatically go live on the wall.
+              </>
+            ) : (
+              <>
+                Waiting for confirmation from the payment gateway for{" "}
+                <strong>{poster.name}</strong>. This page updates automatically.
+              </>
+            )}
           </p>
-          <Link
-            href={`/poster/${poster.slug}`}
-            className="text-xs font-medium text-rust dark:text-rust-light hover:underline"
-          >
-            Refresh now
-          </Link>
+          <PendingPaymentRefresher />
         </div>
       </div>
     );
