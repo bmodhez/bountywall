@@ -137,6 +137,21 @@ export interface GatewayCheckoutOutcome {
 }
 
 /**
+ * Extract DataFast attribution cookies (`datafast_visitor_id`, `datafast_session_id`)
+ * from an incoming request for Dodo Payments checkout metadata.
+ */
+export function extractDataFastMetadata(cookies: {
+  get(name: string): { value: string } | undefined;
+}): Record<string, string> {
+  const visitorId = cookies.get("datafast_visitor_id")?.value?.trim();
+  const sessionId = cookies.get("datafast_session_id")?.value?.trim();
+  return {
+    ...(visitorId ? { datafast_visitor_id: visitorId } : {}),
+    ...(sessionId ? { datafast_session_id: sessionId } : {}),
+  };
+}
+
+/**
  * Shared checkout builder across claim & top-up flows:
  * uses USD directly for Dodo Payments, and live USD->INR conversion for YouPI-PG / UPI.
  */

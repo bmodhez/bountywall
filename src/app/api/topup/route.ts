@@ -7,6 +7,7 @@ import { topUpSchema } from "@/lib/validations";
 import { getCurrentProfile } from "@/lib/auth";
 import {
   createGatewayCheckout,
+  extractDataFastMetadata,
   type RequestedPaymentMethod,
 } from "@/lib/payments";
 import { getTopPosterInTerritory } from "@/lib/queries";
@@ -107,6 +108,7 @@ export async function POST(request: NextRequest) {
           posterSlug: poster.slug,
           paymentType,
           takeTop: String(takeTop),
+          ...extractDataFastMetadata(request.cookies),
         },
       },
       paymentMethod,

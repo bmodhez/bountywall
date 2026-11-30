@@ -17,6 +17,7 @@ export {
   getPaymentCapabilities,
   getRefundSettlementAmount,
   createGatewayCheckout,
+  extractDataFastMetadata,
   setPaymentProvider,
   isPaymentTestMode,
   isDodoConfigured,

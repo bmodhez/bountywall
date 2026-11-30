@@ -3,7 +3,7 @@ import crypto from "node:crypto";
 import { isFailedGatewayStatus } from "@/lib/payments";
 import { DodoPaymentsProvider } from "@/lib/payments/dodo";
 import { YoupiPGProvider } from "@/lib/payments/youpi-pg";
-import { getWebhookProvider } from "@/lib/payments/provider";
+import { extractDataFastMetadata, getWebhookProvider } from "@/lib/payments/provider";
 import { TestPaymentProvider, signTestWebhook } from "@/lib/payments/test-provider";
 import {
   deriveListingDefaults,
@@ -450,5 +450,54 @@ describe("DodoPaymentsProvider (USD Cards & Standard Webhooks)", () => {
     for (const nonFail of ["succeeded", "payment.succeeded", "processing", "pending", "paid", ""]) {
       expect(isFailedGatewayStatus(nonFail)).toBe(false);
     }
+  });
+
+  it("extracts DataFast visitor and session attribution cookies and forwards them in Dodo checkout metadata", async () => {
+    const cookieValues: Record<string, string | undefined> = {
+      datafast_visitor_id: "dfv_abc123",
+      datafast_session_id: "dfs_xyz789",
+    };
+    const meta = extractDataFastMetadata({
+      get: (name) =>
+        cookieValues[name] !== undefined ? { value: cookieValues[name]! } : undefined,
+    });
+    expect(meta).toEqual({
+      datafast_visitor_id: "dfv_abc123",
+      datafast_session_id: "dfs_xyz789",
+    });
+
+    expect(extractDataFastMetadata({ get: () => undefined })).toEqual({});
+
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          session_id: "cks_dodo_df_1",
+          checkout_url: "https://test.checkout.dodopayments.com/session/cks_dodo_df_1",
+        }),
+        { status: 200 },
+      ),
+    );
+
+    const provider = new DodoPaymentsProvider({
+      apiKey: "dodo_test_secret_123",
+      productId: "pdt_bounty_pwyw",
+      webhookKey: "whsec_dGVzdGtleQ==",
+    });
+
+    await provider.createCheckout({
+      referenceId: "poster_df_1",
+      amountCents: 1500,
+      currency: "USD",
+      customerEmail: "founder@example.com",
+      returnUrl: "https://bountywall.lol/poster/test?payment=success",
+      metadata: {
+        paymentType: "claim",
+        ...meta,
+      },
+    });
+
+    const body = JSON.parse(fetchMock.mock.calls[0][1]?.body as string);
+    expect(body.metadata.datafast_visitor_id).toBe("dfv_abc123");
+    expect(body.metadata.datafast_session_id).toBe("dfs_xyz789");
   });
 });

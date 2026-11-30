@@ -12,6 +12,7 @@ import {
 import { sanitizeText, uniqueSlug } from "@/lib/utils";
 import {
   createGatewayCheckout,
+  extractDataFastMetadata,
   type RequestedPaymentMethod,
 } from "@/lib/payments";
 import { getOrCreateClaimProfile } from "@/lib/auth";
@@ -188,6 +189,7 @@ export async function POST(request: NextRequest) {
             paymentType: "topup",
             targetTotalCents: String(bountyCents),
             takeTop: String(takeTop),
+            ...extractDataFastMetadata(request.cookies),
           },
         },
         paymentMethod,
@@ -360,6 +362,7 @@ export async function POST(request: NextRequest) {
           posterSlug: slug,
           paymentType: "claim",
           takeTop: String(takeTop),
+          ...extractDataFastMetadata(request.cookies),
         },
       },
       paymentMethod,
