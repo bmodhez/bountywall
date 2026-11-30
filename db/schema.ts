@@ -9,6 +9,7 @@ import {
   pgEnum,
   varchar,
   boolean,
+  primaryKey,
 } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 
@@ -247,3 +248,28 @@ export const eventsRelations = relations(events, ({ one }) => ({
     references: [territories.id],
   }),
 }));
+
+// ─── Presence & Daily Visitors ─────────────────────────
+
+export const sitePresence = pgTable(
+  "site_presence",
+  {
+    sessionId: text("session_id").primaryKey(),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [index("idx_site_presence_last_seen").on(table.lastSeenAt)],
+);
+
+export const siteDailyVisitors = pgTable(
+  "site_daily_visitors",
+  {
+    dayKey: varchar("day_key", { length: 10 }).notNull(),
+    visitorId: text("visitor_id").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.dayKey, table.visitorId] })],
+);

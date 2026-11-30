@@ -9,6 +9,7 @@ interface GlobalStats {
   totalPosters: number;
   totalBountyCents: number;
   totalClicks: number;
+  totalVisitors?: number;
 }
 
 export function Footer() {
@@ -45,7 +46,9 @@ export function Footer() {
                 className="w-2 h-2 rounded-full bg-emerald-600"
                 aria-hidden="true"
               />
-              <span>{stats ? formatNumber(stats.totalClicks) : "—"}</span>
+              <span>
+                {stats ? formatNumber(stats.totalVisitors ?? stats.totalClicks) : "—"}
+              </span>
             </p>
             <p className="text-xs text-ink-light dark:text-saloon-muted mt-1">
               visitors

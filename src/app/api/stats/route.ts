@@ -18,6 +18,7 @@ export async function GET() {
       totalPosters: 0,
       totalBountyCents: 0,
       totalClicks: 0,
+      totalVisitors: 0,
     });
   }
 }

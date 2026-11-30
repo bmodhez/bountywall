@@ -1,5 +1,5 @@
 import { db, isDatabaseConfigured, isTestMode } from "@/lib/db";
-import { posters, territories, events, clicks } from "@/db/schema";
+import { posters, territories, events, clicks, siteDailyVisitors } from "@/db/schema";
 import {
   eq,
   desc,
@@ -584,33 +584,44 @@ export async function getGlobalStats(): Promise<{
   totalPosters: number;
   totalBountyCents: number;
   totalClicks: number;
+  totalVisitors: number;
 }> {
   if (isTestMode()) {
     const live = readTestStore().posters.filter((p) => p.status === "live");
+    const clicksSum = live.reduce((acc, p) => acc + p.clickCount, 0);
     return {
       totalPosters: live.length,
       totalBountyCents: live.reduce((acc, p) => acc + p.currentBountyCents, 0),
-      totalClicks: live.reduce((acc, p) => acc + p.clickCount, 0),
+      totalClicks: clicksSum,
+      totalVisitors: Math.max(1, clicksSum),
     };
   }
   if (!isDatabaseConfigured) {
-    return { totalPosters: 0, totalBountyCents: 0, totalClicks: 0 };
+    return { totalPosters: 0, totalBountyCents: 0, totalClicks: 0, totalVisitors: 0 };
   }
 
   return cachedQuery("global-stats", async () => {
-    const [posterStats] = await db
-      .select({
-        count: count(),
-        totalBounty: sum(posters.currentBountyCents),
-        totalClicks: sum(posters.clickCount),
-      })
-      .from(posters)
-      .where(eq(posters.status, "live"));
+    const [[posterStats], [visitorStats]] = await Promise.all([
+      db
+        .select({
+          count: count(),
+          totalBounty: sum(posters.currentBountyCents),
+          totalClicks: sum(posters.clickCount),
+        })
+        .from(posters)
+        .where(eq(posters.status, "live")),
+      db
+        .select({
+          totalVisitors: sql<number>`COUNT(DISTINCT ${siteDailyVisitors.visitorId})::int`,
+        })
+        .from(siteDailyVisitors),
+    ]);
 
     return {
       totalPosters: posterStats?.count ?? 0,
       totalBountyCents: Number(posterStats?.totalBounty ?? 0),
       totalClicks: Number(posterStats?.totalClicks ?? 0),
+      totalVisitors: Number(visitorStats?.totalVisitors ?? 0),
     };
   });
 }
