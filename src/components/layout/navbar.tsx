@@ -232,24 +232,17 @@ export function Navbar() {
                 {formatNumber(visitorsToday)} {visitorsToday === 1 ? "visitor" : "visitors"} today
               </span>
               <span className="hidden md:inline" aria-hidden="true">·</span>
-              {process.env.NEXT_PUBLIC_DATAFAST_SHARE_URL ? (
-                <a
-                  href={process.env.NEXT_PUBLIC_DATAFAST_SHARE_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hidden md:inline hover:text-ink dark:hover:text-saloon-text hover:underline transition-colors"
-                >
-                  stats→
-                </a>
-              ) : (
-                <Link
-                  href="/stats"
-                  prefetch={false}
-                  className="hidden md:inline hover:text-ink dark:hover:text-saloon-text hover:underline transition-colors"
-                >
-                  stats→
-                </Link>
-              )}
+              <a
+                href={
+                  process.env.NEXT_PUBLIC_DATAFAST_SHARE_URL ??
+                  "https://datafa.st/share/6b0c5480266bb33efbbcf65c"
+                }
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hidden md:inline hover:text-ink dark:hover:text-saloon-text hover:underline transition-colors"
+              >
+                stats→
+              </a>
             </span>
           </div>
 
