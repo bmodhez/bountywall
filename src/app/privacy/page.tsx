@@ -60,7 +60,7 @@ export default function PrivacyPage() {
           </h2>
           <ul className="list-disc list-inside space-y-1.5 text-ink-light dark:text-saloon-muted">
             <li>Publish and rank your product listing on bountywall.lol</li>
-            <li>Initiate YouPI-PG UPI orders, verify signed webhooks, and handle refunds when eligible</li>
+            <li>Initiate Dodo Payments checkouts, verify signed webhooks, and handle refunds when eligible</li>
             <li>Display aggregate wall stats and per-listing click counts</li>
             <li>Prevent spam, automated abuse, and policy violations</li>
             <li>Send transactional receipts or dethronement alerts when an email is attached</li>
@@ -74,14 +74,27 @@ export default function PrivacyPage() {
           <p>
             We do not sell your personal information. Data is processed only by core infrastructure
             providers required to run the platform: Supabase (PostgreSQL database and logo storage),
-            YouPI-PG (UPI checkout and payment verification), Resend (transactional email when enabled),
+            Dodo Payments (payment checkout, MoR billing, and webhook verification), Vercel (hosting),
             and Cloudflare Turnstile (bot protection when enabled).
           </p>
         </section>
 
         <section className="space-y-2">
           <h2 className="font-display text-lg text-ink dark:text-saloon-text">
-            4. Public Visibility &amp; Retention
+            4. Cookies &amp; Storage Choices
+          </h2>
+          <p>
+            You can choose <strong>Accept All</strong>, <strong>Accept Necessary</strong>, or{" "}
+            <strong>Reject All</strong> from the Cookie Preferences banner (or anytime via{" "}
+            <strong>Cookie Settings</strong> in the footer). Rejecting optional cookies clears
+            persistent visitor identifiers while preserving essential checkout, security, and
+            preference functionality.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="font-display text-lg text-ink dark:text-saloon-text">
+            5. Public Visibility &amp; Retention
           </h2>
           <p>
             Because bountywall.lol is a public leaderboard, submitted product names, taglines, descriptions,
@@ -92,7 +105,7 @@ export default function PrivacyPage() {
 
         <section className="space-y-2">
           <h2 className="font-display text-lg text-ink dark:text-saloon-text">
-            5. Your Rights &amp; Contact
+            6. Your Rights &amp; Contact
           </h2>
           <p>
             To update a listing, request deletion of personal contact info, or ask any privacy question,

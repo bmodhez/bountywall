@@ -6,6 +6,7 @@ import { COPY, TERRITORIES } from "@/lib/constants";
 import { createClient } from "@/lib/supabase";
 import { formatBounty } from "@/lib/ranking";
 import { formatNumber } from "@/lib/utils";
+import { CONSENT_CHANGE_EVENT, readConsent } from "@/lib/consent";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Moon, Search, Sun, X } from "lucide-react";
@@ -48,25 +49,41 @@ export function Navbar() {
   const hasTerritoryStrip = pathname === "/";
 
   useEffect(() => {
-    let sessionId = window.sessionStorage.getItem("bw_sid");
-    if (!sessionId) {
-      sessionId = Math.random().toString(36).slice(2) + Date.now().toString(36);
-      window.sessionStorage.setItem("bw_sid", sessionId);
-    }
+    const syncPresence = () => {
+      const consent = readConsent();
 
-    let visitorId = sessionId;
-    try {
-      const stored = window.localStorage.getItem("bw_vid");
-      if (stored) {
-        visitorId = stored;
-      } else {
-        window.localStorage.setItem("bw_vid", visitorId);
+      // If user explicitly rejected optional storage/analytics, only read counts passively
+      if (consent === "rejected") {
+        fetch("/api/presence")
+          .then((r) => r.json())
+          .then((d) => {
+            if (typeof d.online === "number") setOnlineCount(d.online);
+            if (typeof d.visitorsToday === "number") setVisitorsToday(d.visitorsToday);
+          })
+          .catch(() => {});
+        return;
       }
-    } catch {
-      // Fallback to sessionId if localStorage is blocked
-    }
 
-    const ping = () => {
+      let sessionId = window.sessionStorage.getItem("bw_sid");
+      if (!sessionId) {
+        sessionId = Math.random().toString(36).slice(2) + Date.now().toString(36);
+        window.sessionStorage.setItem("bw_sid", sessionId);
+      }
+
+      let visitorId = sessionId;
+      if (consent === "all") {
+        try {
+          const stored = window.localStorage.getItem("bw_vid");
+          if (stored) {
+            visitorId = stored;
+          } else {
+            window.localStorage.setItem("bw_vid", visitorId);
+          }
+        } catch {
+          // Fallback to sessionId if localStorage is blocked
+        }
+      }
+
       fetch("/api/presence", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -80,9 +97,13 @@ export function Navbar() {
         .catch(() => {});
     };
 
-    ping();
-    const interval = setInterval(ping, 25_000);
-    return () => clearInterval(interval);
+    syncPresence();
+    const interval = setInterval(syncPresence, 25_000);
+    window.addEventListener(CONSENT_CHANGE_EVENT, syncPresence);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener(CONSENT_CHANGE_EVENT, syncPresence);
+    };
   }, []);
 
   useEffect(() => {

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { formatBounty } from "@/lib/ranking";
 import { formatNumber } from "@/lib/utils";
+import { openConsentSettings } from "@/lib/consent";
 
 interface GlobalStats {
   totalPosters: number;
@@ -117,6 +118,14 @@ export function Footer() {
           <Link href="/privacy" className="hover:underline">
             Privacy
           </Link>
+          <span className="text-ink-light/50" aria-hidden="true">·</span>
+          <button
+            type="button"
+            onClick={openConsentSettings}
+            className="hover:underline cursor-pointer"
+          >
+            Cookie Settings
+          </button>
           <span className="text-ink-light/50" aria-hidden="true">·</span>
           <Link href="/about" className="hover:underline">
             About
