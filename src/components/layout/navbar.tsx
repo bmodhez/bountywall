@@ -52,8 +52,11 @@ export function Navbar() {
     const syncPresence = () => {
       const consent = readConsent();
 
-      // If user explicitly rejected optional storage/analytics, only read counts passively
-      if (consent === "rejected") {
+      const isAutomation =
+        typeof navigator !== "undefined" && Boolean(navigator.webdriver);
+
+      // If user explicitly rejected optional storage/analytics or browser is automated, only read counts passively
+      if (consent === "rejected" || isAutomation) {
         fetch("/api/presence")
           .then((r) => r.json())
           .then((d) => {

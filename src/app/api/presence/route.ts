@@ -125,6 +125,14 @@ async function getCounts(
   return { online, visitorsToday };
 }
 
+const BOT_USER_AGENT_RE =
+  /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|gtmetrix|pingdom|uptime|curl|wget|python|node|go-http-client|postman|insomnia/i;
+
+function isAutomatedClient(request: NextRequest): boolean {
+  const ua = request.headers.get("user-agent") ?? "";
+  return !ua || BOT_USER_AGENT_RE.test(ua);
+}
+
 export async function GET() {
   const counts = await getCounts();
   return NextResponse.json(counts);
@@ -132,6 +140,11 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
+    if (isAutomatedClient(request)) {
+      const counts = await getCounts();
+      return NextResponse.json(counts);
+    }
+
     const body = (await request.json().catch(() => ({}))) as {
       sessionId?: string;
       visitorId?: string;
