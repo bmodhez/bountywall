@@ -176,6 +176,14 @@ export function HeroSection({
             {inputError}
           </p>
         )}
+
+        <p className="mt-3 text-xs text-ink-light/85 dark:text-saloon-muted">
+          No ads, no API keys, no revenue sharing. Claim a rank on the{" "}
+          <span className="font-medium text-ink dark:text-saloon-text">
+            bountywall.lol
+          </span>{" "}
+          public leaderboard and take #1 when this site goes viral.
+        </p>
       </div>
 
       <ConfirmRankModal

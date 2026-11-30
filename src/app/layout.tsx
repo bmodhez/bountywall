@@ -25,27 +25,28 @@ const dmSans = DM_Sans({
 
 export const metadata: Metadata = {
   title: {
-    default: "bountywall.lol — Claim a rank on a public leaderboard",
+    default: "bountywall.lol — Claim a rank on the public leaderboard",
     template: "%s | bountywall.lol",
   },
   description:
-    "The public wall where founders and makers post bounties to rank their products. Higher bounty, higher rank. Post your bounty today.",
+    "No ads, no API keys, no revenue sharing. Claim a rank on the bountywall.lol public leaderboard and take #1 when this site goes viral.",
   metadataBase: new URL(getAppUrl()),
   alternates: {
     canonical: "./",
   },
   openGraph: {
-    title: "Bounty Wall",
+    title: "bountywall.lol — Claim a rank on the public leaderboard",
     description:
-      "Post bounties to rank your product on the wall. Higher bounty, higher rank.",
+      "No ads, no API keys, no revenue sharing. Claim a rank on the bountywall.lol public leaderboard and take #1 when this site goes viral.",
     url: "/",
     siteName: "Bounty Wall",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Bounty Wall",
-    description: "Post bounties to rank your product on the wall.",
+    title: "bountywall.lol — Claim a rank on the public leaderboard",
+    description:
+      "No ads, no API keys, no revenue sharing. Claim a rank on the bountywall.lol public leaderboard and take #1 when this site goes viral.",
   },
   robots: {
     index: true,
