@@ -67,16 +67,17 @@ export default function RootLayout({
 
   return (
     <html lang="en" suppressHydrationWarning>
-      <body
-        className={`${plusJakarta.variable} ${dmSans.variable} font-body antialiased`}
-      >
-        <Script
+      <head>
+        <script
           defer
           data-website-id="dfid_T6WltgtrRW3K82qw9OFeI"
           data-domain="bountywall.lol"
           src="https://datafa.st/js/script.js"
-          strategy="beforeInteractive"
         />
+      </head>
+      <body
+        className={`${plusJakarta.variable} ${dmSans.variable} font-body antialiased`}
+      >
         {plausibleDomain && (
           <Script
             defer
