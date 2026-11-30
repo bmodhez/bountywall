@@ -70,6 +70,13 @@ export default function RootLayout({
       <body
         className={`${plusJakarta.variable} ${dmSans.variable} font-body antialiased`}
       >
+        <Script
+          defer
+          data-website-id="dfid_T6WltgtrRW3K82qw9OFeI"
+          data-domain="bountywall.lol"
+          src="https://datafa.st/js/script.js"
+          strategy="beforeInteractive"
+        />
         {plausibleDomain && (
           <Script
             defer

@@ -75,7 +75,8 @@ export default function PrivacyPage() {
             We do not sell your personal information. Data is processed only by core infrastructure
             providers required to run the platform: Supabase (PostgreSQL database and logo storage),
             Dodo Payments (payment checkout, MoR billing, and webhook verification), Vercel (hosting),
-            and Cloudflare Turnstile (bot protection when enabled).
+            DataFast (privacy-focused traffic analytics), and Cloudflare Turnstile (bot protection
+            when enabled).
           </p>
         </section>
 
